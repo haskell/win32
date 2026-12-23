@@ -129,7 +129,7 @@ import Foreign.Storable (peek, peekByteOff, peekElemOff, sizeOf)
 import System.IO.Unsafe (unsafePerformIO)
 import System.Win32.File (LPSECURITY_ATTRIBUTES)
 import System.Win32.Time (FILETIME)
-import System.Win32.Types (DWORD, ErrCode, HKEY, LPCTSTR, PKEY, withTString)
+import System.Win32.Types (DWORD, ErrCode, HKEY, LPCTSTR, PKEY, withTString, withTStringLen)
 import System.Win32.Types (HANDLE, LONG, LPBYTE, newForeignHANDLE, peekTString)
 import System.Win32.Types (LPTSTR, TCHAR, LPDWORD, LPVOID, failUnlessSuccess)
 import System.Win32.Types (castUINTPtrToPtr, failUnlessSuccessOr, maybePtr)
@@ -604,8 +604,9 @@ type RegValueType = DWORD
 -- specially:
 regSetStringValue :: HKEY -> String -> String -> IO ()
 regSetStringValue hk key val =
-  withTString val $ \ v ->
-  regSetValueEx hk key rEG_SZ v ((1+length val) * sizeOf (undefined::TCHAR))
+  -- The size is in UTF-16 code units, which can be more than @length val@.
+  withTStringLen (val ++ "\0") $ \ (v, len) ->
+  regSetValueEx hk key rEG_SZ v (len * sizeOf (undefined::TCHAR))
 
 regSetValueEx :: HKEY -> String -> RegValueType -> LPTSTR -> Int -> IO ()
 regSetValueEx key subkey ty value value_len =
