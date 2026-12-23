@@ -1,5 +1,9 @@
 # Changelog for [`Win32` package](http://hackage.haskell.org/package/Win32)
 
+## Unreleased
+
+* Fix `regSetStringValue` truncating strings that contain characters outside the Basic Multilingual Plane, such as emoji
+
 ## 2.14.2.2 May 2026
 
 * Fix version bounds for older GHC and drop numeric underscore
